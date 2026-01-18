@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  # 1. The Database 🗄️
+  mongo_db:
+    image: mongo:latest
+    container_name: neuro_mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db # Persist data even if container stops
+
+  # 2. The Brain 🧠
+  brain_service:
+    build: ./brain_service
+    container_name: neuro_brain
+    ports:
+      - "8000:8000"
+    volumes:
+      # This trick lets you edit brain.py locally and see updates instantly!
+      - ./brain_service:/app
+      - /app/__pycache__
+    environment:
+      - WATCH_FILES=true
+
+  # 3. The Manager 👔
+  manager_service:
+    build: ./manager_service
+    container_name: neuro_manager
+    ports:
+      - "3000:3000"
+    depends_on:
+      - mongo_db
+      - brain_service
+    environment:
+      # Notice we use the SERVICE NAMES as hostnames now!
+      - MONGO_URI=mongodb://mongo_db:27017/neurosearch
+      - BRAIN_URL=http://brain_service:8000
+
+  
+volumes:
+  mongo_data:

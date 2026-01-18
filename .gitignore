@@ -1,0 +1,7 @@
+node_modules/
+.venv/
+__pycache__/
+uploads/
+.env
+.DS_Store
+mongo_data/
